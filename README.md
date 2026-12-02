@@ -87,7 +87,7 @@ A skill `refactor-arch` foi estruturada seguindo o padrão de **Progressive Disc
     ├── anti-patterns-catalog.md               # Área 2: Catálogo de 12 anti-patterns (CRITICAL, HIGH, MEDIUM, LOW) + Deprecated APIs
     ├── audit-report-template.md               # Área 3: Template padronizado do relatório da Fase 2
     ├── mvc-architecture-guidelines.md         # Área 4: Regras da arquitetura MVC alvo e adaptação por arquétipo de projeto
-    └── refactoring-playbook.md                # Área 5: Playbook com 10 padrões de transformação de código Antes/Depois
+    └── refactoring-playbook.md                # Área 5: Playbook com 11 padrões de transformação de código Antes/Depois
 ```
 
 ### 2. Catálogo de Anti-Patterns Incluídos
@@ -95,7 +95,7 @@ A skill `refactor-arch` foi estruturada seguindo o padrão de **Progressive Disc
 O catálogo (`references/anti-patterns-catalog.md`) define **12 anti-patterns** distribuídos nas 4 severidades com sinais concretos de detecção no código:
 
 - **CRITICAL (4)**:
-  1. *SQL Injection & Arbitrary Query Execution* (concatenação de strings em SQL e endpoints de execução SQL crua)
+  1. *SQL Injection, Arbitrary Query Execution & Unprotected Destructive Admin Endpoints* (concatenação de strings em SQL, endpoints de execução SQL crua como `/admin/query` e endpoints destrutivos sem autenticação como `/admin/reset-db`)
   2. *Hardcoded Credentials & Secret Exposure* (chaves secretas, senhas de banco/SMTP no código ou vazadas em `/health` e logs)
   3. *God Class / Monolithic Multi-Domain Module* (`AppManager.js`, `models.py` ou `controllers.py` concentrando múltiplos domínios e camadas)
   4. *Plaintext Passwords, Weak Hashing & Sensitive Field Leakage* (senhas sem hash, MD5 sem salt, `badCrypto` em Base64, ou `password`/`senha` expostos em `to_dict()`)
@@ -264,7 +264,7 @@ task-manager-api/                           task-manager-api/
   - [x] Error handling centralizado (`middlewares/error_handler.py`)
   - [x] Entry point claro (`app.py`)
   - [x] Aplicação inicia sem erros
-  - [x] Endpoints originais respondem corretamente (e `/admin/query` arbitrário removido; `/health` e `/usuarios` não vazam segredos/senhas)
+  - [x] Endpoints originais respondem corretamente (endpoints administrativos perigosos sem autenticação `/admin/query` e `/admin/reset-db` removidos com retorno `404`; `/health` e `/usuarios` não vazam segredos/senhas)
 
 #### Checklist — Projeto 2 (`ecommerce-api-legacy`)
 - **Fase 1 — Análise**
@@ -330,6 +330,8 @@ POST /login                    -> 200 OK (login válido aprovado; tentativa de S
 POST /pedidos                  -> 201 Created (transação atômica + baixa de estoque)
 GET  /pedidos                  -> 200 OK (consulta única com LEFT JOIN, zero N+1)
 GET  /relatorios/vendas        -> 200 OK (métricas agregadas via SQL + desconto calculado no controller)
+POST /admin/query              -> 404 Not Found (endpoint arbitrário de SQL removido)
+POST /admin/reset-db           -> 404 Not Found (endpoint destrutivo sem autenticação removido)
 ✓ Project 1 (code-smells-project) ALL ENDPOINTS & SECURITY CHECKS PASSED!
 
 === [2/3] Validating Project 2 (ecommerce-api-legacy) ===

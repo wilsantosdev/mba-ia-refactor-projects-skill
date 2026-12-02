@@ -151,14 +151,3 @@ def count_pedidos() -> int:
     cursor = get_db().cursor()
     cursor.execute("SELECT COUNT(*) FROM pedidos")
     return cursor.fetchone()[0]
-
-
-def reset_all_tables() -> None:
-    """Resets database tables inside an atomic transaction."""
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("DELETE FROM itens_pedido")
-    cursor.execute("DELETE FROM pedidos")
-    cursor.execute("DELETE FROM produtos")
-    cursor.execute("DELETE FROM usuarios")
-    db.commit()

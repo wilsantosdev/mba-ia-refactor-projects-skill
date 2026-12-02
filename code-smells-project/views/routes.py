@@ -11,19 +11,18 @@ api_bp = Blueprint("api", __name__)
 # System & Index endpoints
 api_bp.add_url_rule("/", "index", system_controller.index, methods=["GET"])
 api_bp.add_url_rule("/health", "health_check", system_controller.health_check, methods=["GET"])
-api_bp.add_url_rule("/admin/reset-db", "reset_database", system_controller.reset_database, methods=["POST"])
 
 # Produtos endpoints
 api_bp.add_url_rule("/produtos", "listar_produtos", produto_controller.listar_produtos, methods=["GET"])
 api_bp.add_url_rule("/produtos/busca", "buscar_produtos", produto_controller.buscar_produtos, methods=["GET"])
-api_bp.add_url_rule("/produtos/<int:id>", "buscar_produto", produto_controller.buscar_produto, methods=["GET"])
+api_bp.add_url_rule("/produtos/<int:produto_id>", "buscar_produto", produto_controller.buscar_produto, methods=["GET"])
 api_bp.add_url_rule("/produtos", "criar_produto", produto_controller.criar_produto, methods=["POST"])
-api_bp.add_url_rule("/produtos/<int:id>", "atualizar_produto", produto_controller.atualizar_produto, methods=["PUT"])
-api_bp.add_url_rule("/produtos/<int:id>", "deletar_produto", produto_controller.deletar_produto, methods=["DELETE"])
+api_bp.add_url_rule("/produtos/<int:produto_id>", "atualizar_produto", produto_controller.atualizar_produto, methods=["PUT"])
+api_bp.add_url_rule("/produtos/<int:produto_id>", "deletar_produto", produto_controller.deletar_produto, methods=["DELETE"])
 
 # Usuários & Autenticação endpoints
 api_bp.add_url_rule("/usuarios", "listar_usuarios", usuario_controller.listar_usuarios, methods=["GET"])
-api_bp.add_url_rule("/usuarios/<int:id>", "buscar_usuario", usuario_controller.buscar_usuario, methods=["GET"])
+api_bp.add_url_rule("/usuarios/<int:usuario_id>", "buscar_usuario", usuario_controller.buscar_usuario, methods=["GET"])
 api_bp.add_url_rule("/usuarios", "criar_usuario", usuario_controller.criar_usuario, methods=["POST"])
 api_bp.add_url_rule("/login", "login", usuario_controller.login, methods=["POST"])
 

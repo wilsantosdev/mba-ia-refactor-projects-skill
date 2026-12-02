@@ -22,11 +22,11 @@ CRITICAL: 4 | HIGH: 4 | MEDIUM: 3 | LOW: 3
 
 ## Findings
 
-### [CRITICAL] SQL Injection via String Concatenation & Arbitrary SQL Endpoint
+### [CRITICAL] SQL Injection via String Concatenation, Arbitrary SQL & Unprotected Reset Endpoints
 File: models.py:28-299, app.py:47-79
-Description: Todas as queries em `models.py` concatenam parâmetros diretamente na string SQL (`"SELECT * FROM produtos WHERE id = " + str(id)`, `"SELECT * FROM usuarios WHERE email = '" + email + "' AND senha = '" + senha + "'"`, `buscar_produtos`, `criar_produto`, `atualizar_produto`, `deletar_produto`, `criar_usuario`, `criar_pedido`, `atualizar_status_pedido`). Além disso, `app.py` expõe os endpoints administrativos não autenticados `POST /admin/query` (linhas 59-79), que executa qualquer instrução SQL enviada no payload JSON (`cursor.execute(query)`), e `POST /admin/reset-db` (linhas 47-57).
-Impact: Permite leitura, alteração ou destruição total do banco de dados (SQL Injection clássico e execução arbitrária de comandos SQL), além de bypass de autenticação no endpoint `/login`.
-Recommendation: Substituir todas as concatenações por queries parametrizadas (`cursor.execute("... WHERE id = ?", (id,))`) nos Models e remover a execução arbitrária de SQL cru do composition root (`app.py`).
+Description: Todas as queries em `models.py` concatenam parâmetros diretamente na string SQL (`"SELECT * FROM produtos WHERE id = " + str(id)`, `"SELECT * FROM usuarios WHERE email = '" + email + "' AND senha = '" + senha + "'"`, `buscar_produtos`, `criar_produto`, `atualizar_produto`, `deletar_produto`, `criar_usuario`, `criar_pedido`, `atualizar_status_pedido`). Além disso, `app.py` expõe os endpoints administrativos não autenticados `POST /admin/query` (linhas 59-79), que executa qualquer instrução SQL enviada no payload JSON (`cursor.execute(query)`), e `POST /admin/reset-db` (linhas 47-57), que apaga todos os registros de todas as tabelas sem nenhuma autenticação.
+Impact: Permite leitura, alteração ou destruição total do banco de dados (SQL Injection clássico, execução arbitrária de comandos SQL e wipe completo do banco via HTTP), além de bypass de autenticação no endpoint `/login`.
+Recommendation: Substituir todas as concatenações por queries parametrizadas (`cursor.execute("... WHERE id = ?", (id,))`) nos Models, remover o endpoint de execução arbitrária de SQL (`POST /admin/query`) e remover (ou proteger fail-closed com autenticação administrativa forte) o endpoint destrutivo `POST /admin/reset-db`. Todos os endpoints citados devem ser resolvidos na Fase 3.
 
 ### [CRITICAL] Hardcoded Credentials & Secret Exposure in Health Endpoint
 File: app.py:7-8, controllers.py:285-290

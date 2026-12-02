@@ -7,8 +7,8 @@ def listar_usuarios():
     return jsonify({"dados": usuarios, "sucesso": True}), 200
 
 
-def buscar_usuario(id: int):
-    usuario = usuario_model.get_usuario_por_id(id)
+def buscar_usuario(usuario_id: int):
+    usuario = usuario_model.get_usuario_por_id(usuario_id)
     if usuario:
         return jsonify({"dados": usuario, "sucesso": True}), 200
     return jsonify({"erro": "Usuário não encontrado"}), 404

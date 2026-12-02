@@ -44,8 +44,8 @@ def listar_produtos():
     return jsonify({"dados": produtos, "sucesso": True}), 200
 
 
-def buscar_produto(id: int):
-    produto = produto_model.get_produto_por_id(id)
+def buscar_produto(produto_id: int):
+    produto = produto_model.get_produto_por_id(produto_id)
     if produto:
         return jsonify({"dados": produto, "sucesso": True}), 200
     return jsonify({"erro": "Produto não encontrado", "sucesso": False}), 404
@@ -67,8 +67,8 @@ def criar_produto():
     return jsonify({"dados": {"id": novo_id}, "sucesso": True, "mensagem": "Produto criado"}), 201
 
 
-def atualizar_produto(id: int):
-    produto_existente = produto_model.get_produto_por_id(id)
+def atualizar_produto(produto_id: int):
+    produto_existente = produto_model.get_produto_por_id(produto_id)
     if not produto_existente:
         return jsonify({"erro": "Produto não encontrado"}), 404
 
@@ -78,7 +78,7 @@ def atualizar_produto(id: int):
         return jsonify({"erro": erro}), 400
 
     produto_model.atualizar_produto(
-        id,
+        produto_id,
         validado["nome"],
         validado["descricao"],
         validado["preco"],
@@ -88,12 +88,12 @@ def atualizar_produto(id: int):
     return jsonify({"sucesso": True, "mensagem": "Produto atualizado"}), 200
 
 
-def deletar_produto(id: int):
-    produto = produto_model.get_produto_por_id(id)
+def deletar_produto(produto_id: int):
+    produto = produto_model.get_produto_por_id(produto_id)
     if not produto:
         return jsonify({"erro": "Produto não encontrado"}), 404
 
-    produto_model.deletar_produto(id)
+    produto_model.deletar_produto(produto_id)
     return jsonify({"sucesso": True, "mensagem": "Produto deletado"}), 200
 
 

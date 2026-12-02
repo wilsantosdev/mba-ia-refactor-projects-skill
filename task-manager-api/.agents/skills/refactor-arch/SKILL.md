@@ -72,11 +72,17 @@ Once the user confirms Phase 3:
    - **`views/` or `routes/`**: Keep route definitions thin — only bind HTTP verbs/paths to controller handlers and format HTTP responses.
    - **`middlewares/`**: Centralize error handling (`error_handler`) and common request processing.
    - **Entry Point (`app.py` / `src/app.js`)**: Act cleanly as the composition root.
-2. **Apply Playbook Transformations**: Execute the patterns in [refactoring-playbook.md](./references/refactoring-playbook.md) to eliminate all findings reported in Phase 2, including replacing Deprecated APIs with modern equivalents.
-3. **Preserve Backward Compatibility**:
-   - Keep all original HTTP endpoints, paths, HTTP methods, and expected status codes/payload contracts working.
+2. **Apply Playbook Transformations (Zero Partial Fixes)**:
+   - Walk through **every single finding** from Phase 2 and execute the corresponding patterns in [refactoring-playbook.md](./references/refactoring-playbook.md) until **every file, symbol, and endpoint** cited in each finding is resolved — never leave any endpoint listed in a finding unprotected or partially fixed.
+   - Replace all Deprecated APIs with their modern equivalents.
+3. **Preserve Backward Compatibility (With Security Precedence)**:
+   - Keep all legitimate business/public HTTP endpoints, paths, HTTP methods, and expected status codes/payload contracts working.
+   - **Security overrides backward compatibility for unsafe/unauthenticated administrative or destructive endpoints** flagged in Phase 2:
+     - Arbitrary SQL execution endpoints (e.g., `POST /admin/query`) **MUST be removed** (returning `404`).
+     - Destructive administrative endpoints (e.g., `POST /admin/reset-db`) **MUST either be removed** (preferred when not part of the public API contract) **or protected fail-closed** with dedicated admin authentication/authorization middleware using environment-configured secrets (returning `401`/`403` whenever credentials are missing, unconfigured, or invalid). Never migrate an unprotected destructive endpoint into `views/` or `controllers/` as-is.
    - Ensure helper scripts (like `seed.py` or `npm start`) continue to work seamlessly with the new structure.
-4. **Live Runtime Validation**:
+4. **Live Runtime Validation & Finding Closure Check**:
    - Boot the refactored application in the background or test runner.
-   - Exercise the original endpoints (GET, POST, PUT, DELETE, search, reports, health, checkout, etc.) and verify they respond without errors.
+   - Exercise all legitimate endpoints (GET, POST, PUT, DELETE, search, reports, health, checkout, etc.) and verify they respond without errors.
+   - Explicitly verify every `CRITICAL` and `HIGH` finding from Phase 2 against the refactored app — including asserting that every flagged unsafe/destructive admin endpoint returns `404` (if removed) or `401`/`403` without valid admin credentials (if protected) — before reporting `Zero anti-patterns remaining`.
    - Print the **Phase 3: Refactoring Complete** summary block showing the new directory tree and validation checklist.

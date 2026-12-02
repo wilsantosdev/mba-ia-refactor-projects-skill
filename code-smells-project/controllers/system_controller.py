@@ -34,8 +34,3 @@ def health_check():
         },
         "versao": Config.APP_VERSION,
     }), 200
-
-
-def reset_database():
-    pedido_model.reset_all_tables()
-    return jsonify({"mensagem": "Banco de dados resetado", "sucesso": True}), 200
