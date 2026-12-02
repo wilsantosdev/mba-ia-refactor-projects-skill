@@ -14,7 +14,7 @@ def _create_connection(db_path: str | None = None) -> sqlite3.Connection:
     return conn
 
 
-def init_db(conn: sqlite3.Connection | None = None) -> sqlite3.Connection:
+def init_db(conn: sqlite3.Connection | None = None) -> sqlite3.Connection | None:
     """Initializes database schema and seeds default records if empty."""
     own_conn = conn is None
     connection = conn or _create_connection()
@@ -94,6 +94,9 @@ def init_db(conn: sqlite3.Connection | None = None) -> sqlite3.Connection:
         )
 
     connection.commit()
+    if own_conn:
+        connection.close()
+        return None
     return connection
 
 

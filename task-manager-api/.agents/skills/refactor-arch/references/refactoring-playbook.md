@@ -1,6 +1,6 @@
 # Refactoring Playbook — Before & After Transformations (Phase 3)
 
-This playbook provides **10 concrete code transformation patterns** (exceeding the minimum of 8) to eliminate the anti-patterns detected in Phase 2 across Python/Flask and Node.js/Express.
+This playbook provides **11 concrete code transformation patterns** (exceeding the minimum of 8) to eliminate the anti-patterns detected in Phase 2 across Python/Flask and Node.js/Express.
 
 ---
 
@@ -380,3 +380,60 @@ row = db.session.query(
     )).label('overdue')
 ).one()
 ```
+
+---
+
+## Pattern 11: Unauthenticated Arbitrary SQL & Destructive Admin Endpoints → Removal or Fail-Closed Protection
+
+> **Rule:** Never fix only one endpoint when a Phase 2 finding cites multiple unsafe routes (e.g., removing `/admin/query` while moving `/admin/reset-db` unprotected into `views/routes.py`). Every flagged endpoint MUST be resolved.
+
+**Before (Unauthenticated raw SQL and database wipe routes in `app.py`):**
+```python
+# app.py
+@app.route("/admin/reset-db", methods=["POST"])
+def reset_database():
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute("DELETE FROM itens_pedido")
+    cursor.execute("DELETE FROM pedidos")
+    cursor.execute("DELETE FROM produtos")
+    cursor.execute("DELETE FROM usuarios")
+    db.commit()
+    return jsonify({"mensagem": "Banco de dados resetado", "sucesso": True}), 200
+
+@app.route("/admin/query", methods=["POST"])
+def executar_query():
+    query = request.get_json().get("sql", "")
+    get_db().cursor().execute(query)
+    ...
+```
+
+**After — Option A (Preferred when not part of the public API contract): Complete Removal**
+```python
+# views/routes.py
+# Both /admin/query and /admin/reset-db are completely removed from routes,
+# controllers, and models so HTTP clients receive 404 Not Found.
+api_bp.add_url_rule("/", "index", system_controller.index, methods=["GET"])
+api_bp.add_url_rule("/health", "health_check", system_controller.health_check, methods=["GET"])
+```
+
+**After — Option B (When a destructive admin action is operationally required): Fail-Closed Admin Middleware**
+```python
+# middlewares/auth.py
+import hmac
+from functools import wraps
+from flask import request, jsonify
+from config.settings import Config
+
+def require_admin_token(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        expected = Config.ADMIN_API_TOKEN  # Loaded from os.environ.get("ADMIN_API_TOKEN", "")
+        provided = request.headers.get("X-Admin-Token", "")
+        # Fail closed: deny if token is not configured or does not match
+        if not expected or not hmac.compare_digest(provided, expected):
+            return jsonify({"erro": "Acesso administrativo não autorizado", "sucesso": False}), 403
+        return fn(*args, **kwargs)
+    return wrapper
+```
+

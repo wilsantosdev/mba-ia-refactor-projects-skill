@@ -15,13 +15,13 @@ This catalog defines the technology-agnostic anti-patterns, security vulnerabili
 
 ## Catalog of Anti-Patterns (12 Patterns)
 
-### 1. [CRITICAL] SQL Injection & Arbitrary Query Execution
+### 1. [CRITICAL] SQL Injection, Arbitrary Query Execution & Unprotected Destructive Admin Endpoints
 - **Category**: Security / Data Access
 - **Detection Signals**:
   - SQL queries built via string concatenation (`"SELECT * FROM ... WHERE id = " + str(id)`, `f"SELECT ... {var}"`, `` `SELECT ... ${var}` ``) instead of parameterized placeholders (`?`, `%s`, `:param`).
-  - Administrative endpoints that accept raw SQL strings from request payloads (e.g., `POST /admin/query` executing `cursor.execute(req.body.sql)`) or destructive unauthenticated endpoints (`POST /admin/reset-db`).
+  - Administrative endpoints that accept raw SQL strings from request payloads (e.g., `POST /admin/query` executing `cursor.execute(req.body.sql)`) or destructive unauthenticated endpoints that wipe/alter tables (e.g., `POST /admin/reset-db`).
 - **Impact**: Attackers can read, modify, or destroy the entire database or bypass authentication (`' OR '1'='1`).
-- **Recommendation**: Use parameterized queries (`cursor.execute("... WHERE id = ?", (id,))`) or ORM bindings, and remove arbitrary SQL execution endpoints.
+- **Recommendation**: Use parameterized queries (`cursor.execute("... WHERE id = ?", (id,))`) or ORM bindings; **remove** arbitrary SQL execution endpoints (`POST /admin/query`), and **remove** (preferred) or **protect fail-closed** with dedicated admin authentication middleware any destructive administrative endpoint (`POST /admin/reset-db`). Every endpoint cited in the finding MUST be resolved in Phase 3.
 
 ### 2. [CRITICAL] Hardcoded Credentials & Secret Exposure
 - **Category**: Security / Configuration
